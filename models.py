@@ -62,7 +62,7 @@ class Produto(Base):
     data_cadastro = Column(DateTime, default=datetime.utcnow)
     
     marca = relationship("Marca", back_populates="produtos")
-    movimentacoes = relationship("Movimentacao", back_populates="produto")
+    movimentacoes = relationship("Movimentacao", back_populates="produto", cascade="all, delete-orphan")
 
 class Movimentacao(Base):
     __tablename__ = "movimentacoes"

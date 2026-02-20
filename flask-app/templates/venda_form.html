@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Nova Venda - Integra+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h2 class="text-2xl font-bold mb-6">Nova Venda</h2>
+
+    <form method="POST" id="vendaForm" class="space-y-6">
+        <!-- Cliente -->
+        <div class="bg-card border border-border rounded-lg p-6 space-y-4">
+            <h3 class="text-lg font-semibold border-b border-border pb-3">Cliente</h3>
+            <div>
+                <label class="block text-sm font-medium text-muted-foreground mb-1">Selecione o Cliente *</label>
+                <select name="cliente_id" required
+                        class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="">-- Selecione --</option>
+                    {% for cliente in clientes %}
+                    <option value="{{ cliente.id }}">{{ cliente.nome_completo }} {% if cliente.cpf %}({{ cliente.cpf }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Produtos -->
+        <div class="bg-card border border-border rounded-lg p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-border pb-3">
+                <h3 class="text-lg font-semibold">Produtos</h3>
+                <button type="button" onclick="adicionarItem()" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:opacity-90 transition-opacity">
+                    + Adicionar Produto
+                </button>
+            </div>
+
+            <div id="itensContainer">
+                <div class="item-venda border border-border rounded-lg p-4 mb-3" data-index="0">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-5">
+                            <label class="block text-sm font-medium text-muted-foreground mb-1">Produto *</label>
+                            <select name="produto_id[]" required onchange="atualizarPreco(this)"
+                                    class="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                                <option value="">-- Selecione --</option>
+                                {% for produto in produtos %}
+                                <option value="{{ produto.id }}" data-preco="{{ produto.preco_venda }}" data-estoque="{{ produto.quantidade_estoque }}">
+                                    {{ produto.nome }} ({{ produto.marca.nome }}) - Estoque: {{ produto.quantidade_estoque }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-muted-foreground mb-1">Qtd *</label>
+                            <input type="number" name="quantidade[]" min="1" value="1" required onchange="calcularTotal()"
+                                   class="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-muted-foreground mb-1">Valor Unit.</label>
+                            <p class="px-3 py-2 bg-secondary border border-border rounded-lg text-sm preco-unitario">R$ 0,00</p>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-muted-foreground mb-1">Subtotal</label>
+                            <p class="px-3 py-2 bg-secondary border border-border rounded-lg text-sm font-semibold text-primary subtotal">R$ 0,00</p>
+                        </div>
+                        <div class="md:col-span-1 flex justify-center">
+                            <button type="button" onclick="removerItem(this)" class="p-2 text-red-400 hover:text-red-300 transition-colors">
+                                X
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-4 border-t border-border">
+                <div class="text-right">
+                    <p class="text-sm text-muted-foreground">Valor Total</p>
+                    <p class="text-2xl font-bold text-primary" id="valorTotal">R$ 0,00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagamento -->
+        <div class="bg-card border border-border rounded-lg p-6 space-y-4">
+            <h3 class="text-lg font-semibold border-b border-border pb-3">Pagamento</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-muted-foreground mb-1">Situacao</label>
+                    <select name="situacao"
+                            class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="aberto">Em Aberto</option>
+                        <option value="pago">Pago</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-muted-foreground mb-1">Forma de Pagamento</label>
+                    <select name="forma_pagamento"
+                            class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="">-- Selecione --</option>
+                        <option value="pix">PIX</option>
+                        <option value="a_vista">A Vista</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-muted-foreground mb-1">Observacao</label>
+                <textarea name="observacao" rows="2" placeholder="Observacoes sobre a venda..."
+                          class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+            </div>
+        </div>
+
+        <div class="flex gap-4">
+            <button type="submit" class="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity">
+                Registrar Venda
+            </button>
+            <a href="/vendas" class="px-6 py-3 bg-secondary text-foreground rounded-lg text-center hover:opacity-80 transition-opacity">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    let itemIndex = 1;
+
+    function adicionarItem() {
+        const container = document.getElementById('itensContainer');
+        const firstItem = container.querySelector('.item-venda');
+        const clone = firstItem.cloneNode(true);
+        clone.dataset.index = itemIndex++;
+
+        clone.querySelector('select[name="produto_id[]"]').value = '';
+        clone.querySelector('input[name="quantidade[]"]').value = '1';
+        clone.querySelector('.preco-unitario').textContent = 'R$ 0,00';
+        clone.querySelector('.subtotal').textContent = 'R$ 0,00';
+
+        container.appendChild(clone);
+    }
+
+    function removerItem(btn) {
+        const container = document.getElementById('itensContainer');
+        if (container.children.length > 1) {
+            btn.closest('.item-venda').remove();
+            calcularTotal();
+        }
+    }
+
+    function atualizarPreco(select) {
+        const item = select.closest('.item-venda');
+        const option = select.options[select.selectedIndex];
+        const preco = parseFloat(option.dataset.preco || 0);
+        const qtd = parseInt(item.querySelector('input[name="quantidade[]"]').value) || 1;
+
+        item.querySelector('.preco-unitario').textContent = 'R$ ' + preco.toFixed(2).replace('.', ',');
+        item.querySelector('.subtotal').textContent = 'R$ ' + (preco * qtd).toFixed(2).replace('.', ',');
+        calcularTotal();
+    }
+
+    function calcularTotal() {
+        let total = 0;
+        document.querySelectorAll('.item-venda').forEach(function(item) {
+            const select = item.querySelector('select[name="produto_id[]"]');
+            const option = select.options[select.selectedIndex];
+            const preco = parseFloat(option.dataset.preco || 0);
+            const qtd = parseInt(item.querySelector('input[name="quantidade[]"]').value) || 0;
+            const subtotal = preco * qtd;
+
+            item.querySelector('.subtotal').textContent = 'R$ ' + subtotal.toFixed(2).replace('.', ',');
+            total += subtotal;
+        });
+        document.getElementById('valorTotal').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+    }
+
+    document.addEventListener('change', function(e) {
+        if (e.target.name === 'quantidade[]') calcularTotal();
+    });
+</script>
+{% endblock %}

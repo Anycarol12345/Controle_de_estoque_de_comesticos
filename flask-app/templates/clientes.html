@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}Clientes - Integra+{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <h2 class="text-2xl font-bold">Clientes</h2>
+        <a href="/clientes/novo" class="bg-primary text-primary-foreground px-6 py-2 rounded-lg text-center hover:opacity-90 transition-opacity">
+            + Novo Cliente
+        </a>
+    </div>
+
+    <!-- Busca -->
+    <form method="GET" action="/clientes" class="mb-6">
+        <div class="flex gap-2">
+            <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou CPF..."
+                   class="flex-1 px-4 py-2 bg-secondary border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+            <button type="submit" class="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity">
+                Buscar
+            </button>
+        </div>
+    </form>
+
+    <!-- Lista de Clientes -->
+    {% if clientes %}
+    <div class="grid gap-4">
+        {% for cliente in clientes %}
+        <div class="bg-card border border-border rounded-lg p-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold">{{ cliente.nome_completo }}</h3>
+                    <div class="flex flex-wrap gap-x-6 gap-y-1 mt-2 text-sm text-muted-foreground">
+                        {% if cliente.cpf %}
+                        <span>CPF: {{ cliente.cpf }}</span>
+                        {% endif %}
+                        {% if cliente.telefone %}
+                        <span>Tel: {{ cliente.telefone }}</span>
+                        {% endif %}
+                        {% if cliente.email %}
+                        <span>Email: {{ cliente.email }}</span>
+                        {% endif %}
+                    </div>
+                    {% if cliente.endereco %}
+                    <p class="text-sm text-muted-foreground mt-1">{{ cliente.endereco }}</p>
+                    {% endif %}
+                </div>
+                <div class="flex gap-2">
+                    <a href="/clientes/{{ cliente.id }}/editar" class="px-4 py-2 bg-secondary text-foreground rounded-lg text-sm hover:opacity-80 transition-opacity">
+                        Editar
+                    </a>
+                    <form method="POST" action="/clientes/{{ cliente.id }}/deletar" onsubmit="return confirm('Tem certeza que deseja excluir este cliente?')">
+                        <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:opacity-80 transition-opacity">
+                            Excluir
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-card border border-border rounded-lg p-8 text-center">
+        <p class="text-muted-foreground text-lg">Nenhum cliente cadastrado.</p>
+        <a href="/clientes/novo" class="inline-block mt-4 px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity">
+            Cadastrar primeiro cliente
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

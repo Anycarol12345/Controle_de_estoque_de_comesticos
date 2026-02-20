@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Estoque Grupo OBoticario{% endblock %}</title>
+    <meta name="theme-color" content="#1f2937">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
+    <title>{% block title %}Integra+ Estoque{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @media (max-width: 768px) {
@@ -21,29 +26,36 @@
         <!-- Sidebar Desktop -->
         <aside class="sidebar w-64 bg-gray-800 border-r border-gray-700 flex-col">
             <div class="p-6 border-b border-gray-700">
-                <h1 class="text-2xl font-bold text-purple-400">Estoque+</h1>
-                <p class="text-sm text-gray-400">Grupo OBoticario</p>
+                <h1 class="text-2xl font-bold text-purple-400">Integra+</h1>
+                <p class="text-sm text-gray-400">Gestao de Estoque</p>
             </div>
             <nav class="flex-1 p-4">
-                <a href="{{ url_for('dashboard') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'dashboard' %}bg-gray-700{% endif %}">
+                <a href="{{ url_for('dashboard') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'dashboard' %}bg-gray-700 text-purple-400{% endif %}">
                     Dashboard
                 </a>
-                <a href="{{ url_for('produtos') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'produtos' %}bg-gray-700{% endif %}">
+                <a href="{{ url_for('produtos') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint in ['produtos', 'produto_novo', 'produto_editar', 'produto_detalhes'] %}bg-gray-700 text-purple-400{% endif %}">
                     Produtos
                 </a>
-                <a href="{{ url_for('movimentacoes') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'movimentacoes' %}bg-gray-700{% endif %}">
-                    Movimentação
+                <a href="{{ url_for('movimentacoes') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'movimentacoes' %}bg-gray-700 text-purple-400{% endif %}">
+                    Movimentacao
                 </a>
-                <a href="{{ url_for('relatorios') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'relatorios' %}bg-gray-700{% endif %}">
-                    Relatórios
+                <a href="{{ url_for('relatorios') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'relatorios' %}bg-gray-700 text-purple-400{% endif %}">
+                    Relatorios
                 </a>
-                <a href="{{ url_for('alertas') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'alertas' %}bg-gray-700{% endif %}">
+                <a href="{{ url_for('alertas') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint == 'alertas' %}bg-gray-700 text-purple-400{% endif %}">
                     Alertas
+                </a>
+                <div class="border-t border-gray-700 my-3"></div>
+                <a href="{{ url_for('clientes') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint in ['clientes', 'cliente_novo', 'cliente_editar'] %}bg-gray-700 text-purple-400{% endif %}">
+                    Clientes
+                </a>
+                <a href="{{ url_for('vendas') }}" class="block px-4 py-3 rounded-lg mb-2 hover:bg-gray-700 {% if request.endpoint in ['vendas', 'venda_nova', 'venda_detalhes'] %}bg-gray-700 text-purple-400{% endif %}">
+                    Vendas
                 </a>
             </nav>
         </aside>
 
-        <!-- Conteúdo Principal -->
+        <!-- Conteudo Principal -->
         <main class="flex-1 overflow-y-auto pb-20 md:pb-0">
             <div class="p-6">
                 {% block content %}{% endblock %}
@@ -51,23 +63,39 @@
         </main>
     </div>
 
-    <!-- Navegação Mobile -->
-    <nav class="mobile-nav fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700 justify-around p-2">
-        <a href="{{ url_for('dashboard') }}" class="flex flex-col items-center p-2 {% if request.endpoint == 'dashboard' %}text-purple-400{% else %}text-gray-400{% endif %}">
-            <span class="text-xs">Dashboard</span>
+    <!-- Navegacao Mobile -->
+    <nav class="mobile-nav fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700 justify-around p-1 z-50">
+        <a href="{{ url_for('dashboard') }}" class="flex flex-col items-center p-1 {% if request.endpoint == 'dashboard' %}text-purple-400{% else %}text-gray-400{% endif %}">
+            <span class="text-lg">&#x1F4CA;</span>
+            <span class="text-xs">Home</span>
         </a>
-        <a href="{{ url_for('produtos') }}" class="flex flex-col items-center p-2 {% if request.endpoint == 'produtos' %}text-purple-400{% else %}text-gray-400{% endif %}">
+        <a href="{{ url_for('produtos') }}" class="flex flex-col items-center p-1 {% if request.endpoint in ['produtos', 'produto_novo', 'produto_editar', 'produto_detalhes'] %}text-purple-400{% else %}text-gray-400{% endif %}">
+            <span class="text-lg">&#x1F4E6;</span>
             <span class="text-xs">Produtos</span>
         </a>
-        <a href="{{ url_for('movimentacoes') }}" class="flex flex-col items-center p-2 {% if request.endpoint == 'movimentacoes' %}text-purple-400{% else %}text-gray-400{% endif %}">
-            <span class="text-xs">Movimentação</span>
+        <a href="{{ url_for('clientes') }}" class="flex flex-col items-center p-1 {% if request.endpoint in ['clientes', 'cliente_novo', 'cliente_editar'] %}text-purple-400{% else %}text-gray-400{% endif %}">
+            <span class="text-lg">&#x1F464;</span>
+            <span class="text-xs">Clientes</span>
         </a>
-        <a href="{{ url_for('relatorios') }}" class="flex flex-col items-center p-2 {% if request.endpoint == 'relatorios' %}text-purple-400{% else %}text-gray-400{% endif %}">
-            <span class="text-xs">Relatórios</span>
+        <a href="{{ url_for('vendas') }}" class="flex flex-col items-center p-1 {% if request.endpoint in ['vendas', 'venda_nova', 'venda_detalhes'] %}text-purple-400{% else %}text-gray-400{% endif %}">
+            <span class="text-lg">&#x1F4B0;</span>
+            <span class="text-xs">Vendas</span>
         </a>
-        <a href="{{ url_for('alertas') }}" class="flex flex-col items-center p-2 {% if request.endpoint == 'alertas' %}text-purple-400{% else %}text-gray-400{% endif %}">
+        <a href="{{ url_for('movimentacoes') }}" class="flex flex-col items-center p-1 {% if request.endpoint == 'movimentacoes' %}text-purple-400{% else %}text-gray-400{% endif %}">
+            <span class="text-lg">&#x1F504;</span>
+            <span class="text-xs">Estoque</span>
+        </a>
+        <a href="{{ url_for('alertas') }}" class="flex flex-col items-center p-1 {% if request.endpoint == 'alertas' %}text-purple-400{% else %}text-gray-400{% endif %}">
+            <span class="text-lg">&#x1F514;</span>
             <span class="text-xs">Alertas</span>
         </a>
     </nav>
+
+    {% block scripts %}{% endblock %}
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
 </body>
 </html>

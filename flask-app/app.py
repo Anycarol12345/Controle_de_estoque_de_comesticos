@@ -1,6 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, redirect, url_for, jsonify, send_from_directory
 from database import db, init_db
-from models import Produto, Movimentacao, Marca
+from models import Produto, Movimentacao, Marca, Cliente, Venda, ItemVenda
 from datetime import datetime, timedelta
 import os
 
@@ -193,12 +193,157 @@ def alertas():
                          proximos_vencimento=proximos_vencimento,
                          produtos_sem_mov=produtos_sem_mov)
 
+# --- CLIENTES ---
+
+@app.route('/clientes')
+def clientes():
+    busca = request.args.get('busca', '')
+    query = Cliente.query
+    if busca:
+        query = query.filter(
+            Cliente.nome_completo.contains(busca) | Cliente.cpf.contains(busca)
+        )
+    clientes = query.order_by(Cliente.nome_completo).all()
+    return render_template('clientes.html', clientes=clientes, busca=busca)
+
+@app.route('/clientes/novo', methods=['GET', 'POST'])
+def cliente_novo():
+    if request.method == 'POST':
+        cliente = Cliente(
+            nome_completo=request.form['nome_completo'],
+            cpf=request.form.get('cpf'),
+            email=request.form.get('email'),
+            telefone=request.form.get('telefone'),
+            endereco=request.form.get('endereco')
+        )
+        db.session.add(cliente)
+        db.session.commit()
+        return redirect(url_for('clientes'))
+    return render_template('cliente_form.html', cliente=None)
+
+@app.route('/clientes/<int:id>/editar', methods=['GET', 'POST'])
+def cliente_editar(id):
+    cliente = Cliente.query.get_or_404(id)
+    if request.method == 'POST':
+        cliente.nome_completo = request.form['nome_completo']
+        cliente.cpf = request.form.get('cpf')
+        cliente.email = request.form.get('email')
+        cliente.telefone = request.form.get('telefone')
+        cliente.endereco = request.form.get('endereco')
+        db.session.commit()
+        return redirect(url_for('clientes'))
+    return render_template('cliente_form.html', cliente=cliente)
+
+@app.route('/clientes/<int:id>/deletar', methods=['POST'])
+def cliente_deletar(id):
+    cliente = Cliente.query.get_or_404(id)
+    db.session.delete(cliente)
+    db.session.commit()
+    return redirect(url_for('clientes'))
+
+# --- VENDAS ---
+
+@app.route('/vendas')
+def vendas():
+    situacao_filtro = request.args.get('situacao', '')
+    query = Venda.query
+    if situacao_filtro:
+        query = query.filter(Venda.situacao == situacao_filtro)
+    vendas = query.order_by(Venda.data.desc()).all()
+    return render_template('vendas.html', vendas=vendas, situacao_filtro=situacao_filtro)
+
+@app.route('/vendas/nova', methods=['GET', 'POST'])
+def venda_nova():
+    if request.method == 'POST':
+        venda = Venda(
+            cliente_id=int(request.form['cliente_id']),
+            situacao=request.form.get('situacao', 'aberto'),
+            forma_pagamento=request.form.get('forma_pagamento'),
+            observacao=request.form.get('observacao')
+        )
+        db.session.add(venda)
+        db.session.flush()
+
+        produto_ids = request.form.getlist('produto_id[]')
+        quantidades = request.form.getlist('quantidade[]')
+
+        valor_total = 0
+        for i in range(len(produto_ids)):
+            if produto_ids[i] and quantidades[i]:
+                produto = Produto.query.get(int(produto_ids[i]))
+                if produto:
+                    qtd = int(quantidades[i])
+                    v_unitario = produto.preco_venda
+                    v_total_item = v_unitario * qtd
+
+                    item = ItemVenda(
+                        venda_id=venda.id,
+                        produto_id=produto.id,
+                        quantidade=qtd,
+                        valor_unitario=v_unitario,
+                        valor_total=v_total_item
+                    )
+                    db.session.add(item)
+                    valor_total += v_total_item
+
+                    # Baixar estoque
+                    produto.quantidade_estoque -= qtd
+                    mov = Movimentacao(
+                        produto_id=produto.id,
+                        tipo='saida',
+                        quantidade=qtd,
+                        observacao=f'Venda #{venda.id}'
+                    )
+                    db.session.add(mov)
+
+        venda.valor_total = valor_total
+        db.session.commit()
+        return redirect(url_for('vendas'))
+
+    clientes = Cliente.query.order_by(Cliente.nome_completo).all()
+    produtos = Produto.query.filter(Produto.quantidade_estoque > 0).all()
+    return render_template('venda_form.html', clientes=clientes, produtos=produtos, venda=None)
+
+@app.route('/vendas/<int:id>')
+def venda_detalhes(id):
+    venda = Venda.query.get_or_404(id)
+    return render_template('venda_detalhes.html', venda=venda)
+
+@app.route('/vendas/<int:id>/situacao', methods=['POST'])
+def venda_atualizar_situacao(id):
+    venda = Venda.query.get_or_404(id)
+    nova_situacao = request.form['situacao']
+    venda.situacao = nova_situacao
+    db.session.commit()
+    return redirect(url_for('venda_detalhes', id=id))
+
+@app.route('/vendas/<int:id>/deletar', methods=['POST'])
+def venda_deletar(id):
+    venda = Venda.query.get_or_404(id)
+    # Devolver estoque dos itens
+    for item in venda.itens:
+        produto = Produto.query.get(item.produto_id)
+        if produto:
+            produto.quantidade_estoque += item.quantidade
+    db.session.delete(venda)
+    db.session.commit()
+    return redirect(url_for('vendas'))
+
+# --- PWA ---
+
+@app.route('/manifest.json')
+def manifest():
+    return send_from_directory('static', 'manifest.json')
+
+@app.route('/sw.js')
+def service_worker():
+    return send_from_directory('static', 'sw.js')
+
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-        # Criar marcas padrão se não existirem
         if Marca.query.count() == 0:
-            marcas = ['Avon', 'O Boticário', 'Eudora', 'Quem disse Berenice?']
+            marcas = ['Avon', 'O Boticario', 'Eudora', 'Quem disse Berenice?']
             for nome in marcas:
                 marca = Marca(nome=nome)
                 db.session.add(marca)

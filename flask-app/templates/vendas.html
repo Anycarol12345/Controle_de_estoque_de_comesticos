@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Vendas - Integra+{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <h2 class="text-2xl font-bold">Vendas</h2>
+        <a href="/vendas/nova" class="bg-primary text-primary-foreground px-6 py-2 rounded-lg text-center hover:opacity-90 transition-opacity">
+            + Nova Venda
+        </a>
+    </div>
+
+    <!-- Filtro Situacao -->
+    <div class="flex gap-2 mb-6 flex-wrap">
+        <a href="/vendas" class="px-4 py-2 rounded-lg text-sm transition-colors {% if not situacao_filtro %}bg-primary text-primary-foreground{% else %}bg-secondary text-foreground hover:opacity-80{% endif %}">
+            Todas
+        </a>
+        <a href="/vendas?situacao=aberto" class="px-4 py-2 rounded-lg text-sm transition-colors {% if situacao_filtro == 'aberto' %}bg-yellow-600 text-white{% else %}bg-secondary text-foreground hover:opacity-80{% endif %}">
+            Em Aberto
+        </a>
+        <a href="/vendas?situacao=pago" class="px-4 py-2 rounded-lg text-sm transition-colors {% if situacao_filtro == 'pago' %}bg-green-600 text-white{% else %}bg-secondary text-foreground hover:opacity-80{% endif %}">
+            Pagas
+        </a>
+        <a href="/vendas?situacao=cancelado" class="px-4 py-2 rounded-lg text-sm transition-colors {% if situacao_filtro == 'cancelado' %}bg-red-600 text-white{% else %}bg-secondary text-foreground hover:opacity-80{% endif %}">
+            Canceladas
+        </a>
+    </div>
+
+    <!-- Lista de Vendas -->
+    {% if vendas %}
+    <div class="grid gap-4">
+        {% for venda in vendas %}
+        <a href="/vendas/{{ venda.id }}" class="block bg-card border border-border rounded-lg p-4 hover:border-primary transition-colors">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex-1">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg font-semibold">Venda #{{ venda.id }}</span>
+                        {% if venda.situacao == 'pago' %}
+                        <span class="px-2 py-1 bg-green-600/20 text-green-400 rounded text-xs font-medium">PAGO</span>
+                        {% elif venda.situacao == 'aberto' %}
+                        <span class="px-2 py-1 bg-yellow-600/20 text-yellow-400 rounded text-xs font-medium">EM ABERTO</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-red-600/20 text-red-400 rounded text-xs font-medium">CANCELADO</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-muted-foreground mt-1">
+                        Cliente: {{ venda.cliente.nome_completo }}
+                    </p>
+                    <p class="text-sm text-muted-foreground">
+                        {{ venda.data.strftime('%d/%m/%Y %H:%M') }}
+                        {% if venda.forma_pagamento %}
+                         | {{ 'PIX' if venda.forma_pagamento == 'pix' else 'A Vista' }}
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xl font-bold text-primary">R$ {{ '%.2f' % venda.valor_total }}</p>
+                    <p class="text-sm text-muted-foreground">{{ venda.itens|length }} item(ns)</p>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-card border border-border rounded-lg p-8 text-center">
+        <p class="text-muted-foreground text-lg">Nenhuma venda registrada.</p>
+        <a href="/vendas/nova" class="inline-block mt-4 px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity">
+            Registrar primeira venda
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
