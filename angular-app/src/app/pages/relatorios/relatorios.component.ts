@@ -1,6 +1,6 @@
-import { Component, type OnInit } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import type { ApiService } from "../../service/api.service";
+import { ApiService } from "../../service/api.service";
 
 @Component({
   selector: "app-relatorios",
@@ -25,23 +25,23 @@ export class RelatoriosComponent implements OnInit {
     this.loading = true;
 
     this.apiService.getRelatorioVendasPorMarca().subscribe({
-      next: (data: RelatoriosComponent[]) => (this.vendasPorMarca = data),
-      error: (err: unknown) =>
+      next: (data) => (this.vendasPorMarca = data),
+      error: (err) =>
         console.error("Erro ao carregar vendas por marca:", err),
     });
 
     this.apiService.getRelatorioProdutosMaisVendidos().subscribe({
-      next: (data: RelatoriosComponent[]) => (this.produtosMaisVendidos = data),
-      error: (err: unknown) =>
+      next: (data) => (this.produtosMaisVendidos = data),
+      error: (err) =>
         console.error("Erro ao carregar produtos mais vendidos:", err),
     });
 
     this.apiService.getRelatorioRentabilidade().subscribe({
-      next: (data: RelatoriosComponent[]) => {
+      next: (data) => {
         this.rentabilidade = data;
         this.loading = false;
       },
-      error: (err: unknown) => {
+      error: (err) => {
         console.error("Erro ao carregar rentabilidade:", err);
         this.loading = false;
       },

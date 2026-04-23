@@ -19,7 +19,7 @@ export const routes: Routes = [
     path: "produtos/:id",
     loadComponent: () =>
       import("./pages/produto-detalhes/produto-detalhes.component").then(
-        (m) => m.RelatoriosComponent
+        (m) => m.ProdutoDetalhesComponent
       ),
   },
   {

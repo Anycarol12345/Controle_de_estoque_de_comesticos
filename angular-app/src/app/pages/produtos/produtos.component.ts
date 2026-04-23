@@ -1,8 +1,8 @@
-import { Component, type OnInit } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
-import type { ApiService, Produto, Marca } from "../../service/api.service";
+import { ApiService, Produto, Marca } from "../../service/api.service";
 
 @Component({
   selector: "app-produtos",
@@ -114,7 +114,7 @@ export class ProdutosComponent implements OnInit {
       preco_custo: 0,
       preco_venda: 0,
       quantidade_estoque: 0,
-      estoque_minimo: 0,
+      estoque_minimo: 5,
       marca_id: 0,
       tipo_produto: "perfume",
     };

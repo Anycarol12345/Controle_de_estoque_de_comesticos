@@ -1,11 +1,7 @@
-import { Component, type OnInit } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import type {
-  ApiService,
-  Movimentacao,
-  Produto,
-} from "../../service/api.service";
+import { ApiService, Movimentacao, Produto } from "../../service/api.service";
 
 @Component({
   selector: "app-movimentacoes",
@@ -73,7 +69,7 @@ export class MovimentacoesComponent implements OnInit {
     }
 
     const produto = this.produtos.find(
-      (p) => p.id === this.novaMovimentacao.produto_id
+      (p) => p.id === Number(this.novaMovimentacao.produto_id)
     );
     if (
       this.abaAtiva === "saida" &&
@@ -96,7 +92,9 @@ export class MovimentacoesComponent implements OnInit {
   }
 
   getProdutoSelecionado(): Produto | undefined {
-    return this.produtos.find((p) => p.id === this.novaMovimentacao.produto_id);
+    return this.produtos.find(
+      (p) => p.id === Number(this.novaMovimentacao.produto_id)
+    );
   }
 
   formatarData(data: string | undefined): string {

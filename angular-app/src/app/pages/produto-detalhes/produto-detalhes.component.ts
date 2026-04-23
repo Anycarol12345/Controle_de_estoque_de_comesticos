@@ -1,59 +1,44 @@
-import { Component, type OnInit } from "@angular/core"
-import { CommonModule } from "@angular/common"
-import type { ApiService } from "../../service/api.service"
+import { Component, OnInit } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { RouterModule, ActivatedRoute } from "@angular/router";
+import { ApiService, Produto } from "../../service/api.service";
 
 @Component({
-  selector: "app-relatorios",
+  selector: "app-produto-detalhes",
   standalone: true,
-  imports: [CommonModule],
-  templateUrl: "./relatorios.component.html",
-  styleUrls: ["./relatorios.component.css"],
+  imports: [CommonModule, RouterModule],
+  templateUrl: "./produto-detalhes.component.html",
+  styleUrls: ["./produto-detalhes.component.css"],
 })
-export class RelatoriosComponent implements OnInit {
-  vendasPorMarca: any[] = []
-  produtosMaisVendidos: any[] = []
-  rentabilidade: any = null
-  loading = true
+export class ProdutoDetalhesComponent implements OnInit {
+  produto: Produto | null = null;
+  loading = true;
 
-  constructor(private apiService: ApiService) {}
+  constructor(
+    private apiService: ApiService,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit() {
-    this.carregarRelatorios()
-  }
-
-  carregarRelatorios() {
-    this.loading = true
-
-    this.apiService.getRelatorioVendasPorMarca().subscribe({
-      next: (data) => (this.vendasPorMarca = data),
-      error: (err) => console.error("Erro ao carregar vendas por marca:", err),
-    })
-
-    this.apiService.getRelatorioProdutosMaisVendidos().subscribe({
-      next: (data) => (this.produtosMaisVendidos = data),
-      error: (err) => console.error("Erro ao carregar produtos mais vendidos:", err),
-    })
-
-    this.apiService.getRelatorioRentabilidade().subscribe({
-      next: (data) => {
-        this.rentabilidade = data
-        this.loading = false
-      },
-      error: (err) => {
-        console.error("Erro ao carregar rentabilidade:", err)
-        this.loading = false
-      },
-    })
+    const id = Number(this.route.snapshot.paramMap.get("id"));
+    if (id) {
+      this.apiService.getProduto(id).subscribe({
+        next: (data) => {
+          this.produto = data;
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error("Erro ao carregar produto:", err);
+          this.loading = false;
+        },
+      });
+    }
   }
 
   formatarMoeda(valor: number): string {
     return new Intl.NumberFormat("pt-BR", {
       style: "currency",
       currency: "BRL",
-    }).format(valor)
-  }
-
-  formatarPercentual(valor: number): string {
-    return `${valor.toFixed(2)}%`
+    }).format(valor);
   }
 }
