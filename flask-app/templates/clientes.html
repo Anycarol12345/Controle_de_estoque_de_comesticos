@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Clientes - Integra+{% endblock %}
@@ -16,7 +15,7 @@
     <form method="GET" action="/clientes" class="mb-6">
         <div class="flex gap-2">
             <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou CPF..."
-                   class="flex-1 px-4 py-2 bg-secondary border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                   class="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400">
             <button type="submit" class="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity">
                 Buscar
             </button>
@@ -31,7 +30,7 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <div class="flex-1">
                     <h3 class="text-lg font-semibold">{{ cliente.nome_completo }}</h3>
-                    <div class="flex flex-wrap gap-x-6 gap-y-1 mt-2 text-sm text-muted-foreground">
+                    <div class="flex flex-wrap gap-x-6 gap-y-1 mt-2 text-sm text-gray-300">
                         {% if cliente.cpf %}
                         <span>CPF: {{ cliente.cpf }}</span>
                         {% endif %}
@@ -43,7 +42,7 @@
                         {% endif %}
                     </div>
                     {% if cliente.endereco %}
-                    <p class="text-sm text-muted-foreground mt-1">{{ cliente.endereco }}</p>
+                    <p class="text-sm text-gray-300 mt-1">{{ cliente.endereco }}</p>
                     {% endif %}
                 </div>
                 <div class="flex gap-2">
@@ -62,7 +61,7 @@
     </div>
     {% else %}
     <div class="bg-card border border-border rounded-lg p-8 text-center">
-        <p class="text-muted-foreground text-lg">Nenhum cliente cadastrado.</p>
+        <p class="text-gray-300 text-lg">Nenhum cliente cadastrado.</p>
         <a href="/clientes/novo" class="inline-block mt-4 px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity">
             Cadastrar primeiro cliente
         </a>
