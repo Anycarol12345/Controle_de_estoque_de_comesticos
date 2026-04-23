@@ -1,1 +1,12 @@
 node_modules
+__pycache__
+*.pyc
+*.pyo
+inventario.db
+.angular
+dist
+angular-app/dist
+angular-app/.angular
+angular-app/node_modules
+*.egg-info
+.env

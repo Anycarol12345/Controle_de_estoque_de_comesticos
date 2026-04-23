@@ -13,9 +13,10 @@ export interface Produto {
   estoque_minimo: number;
   marca_id: number;
   marca?: { id: number; nome: string };
-  tipo_produto: "perfume" | "creme" | "maquiagem";
+  tipo_produto: "perfume" | "creme" | "maquiagem" | "outro";
+  categoria?: string;
   concentracao?: string;
-  subfamilias?: string;
+  subfamilia?: string;
   ocasiao?: string;
   tipo_pele?: string;
   propriedades?: string;
@@ -27,6 +28,8 @@ export interface Produto {
   cobertura?: string;
   fundo_cor?: string;
   tonalidade?: string;
+  detalhes?: string;
+  data_cadastro?: string;
 }
 
 export interface Marca {
@@ -56,11 +59,10 @@ export interface Estatisticas {
   providedIn: "root",
 })
 export class ApiService {
-  private apiUrl = "http://localhost:5000";
+  private apiUrl = "http://localhost:8000/api";
 
   constructor(private http: HttpClient) {}
 
-  // Produtos
   getProdutos(): Observable<Produto[]> {
     return this.http.get<Produto[]>(`${this.apiUrl}/produtos`);
   }
@@ -81,7 +83,6 @@ export class ApiService {
     return this.http.delete<void>(`${this.apiUrl}/produtos/${id}`);
   }
 
-  // Marcas
   getMarcas(): Observable<Marca[]> {
     return this.http.get<Marca[]>(`${this.apiUrl}/marcas`);
   }
@@ -90,7 +91,6 @@ export class ApiService {
     return this.http.post<Marca>(`${this.apiUrl}/marcas`, marca);
   }
 
-  // Movimentações
   getMovimentacoes(): Observable<Movimentacao[]> {
     return this.http.get<Movimentacao[]>(`${this.apiUrl}/movimentacoes`);
   }
@@ -102,12 +102,10 @@ export class ApiService {
     );
   }
 
-  // Estatísticas
   getEstatisticas(): Observable<Estatisticas> {
     return this.http.get<Estatisticas>(`${this.apiUrl}/estatisticas`);
   }
 
-  // Alertas
   getAlertasEstoqueBaixo(): Observable<Produto[]> {
     return this.http.get<Produto[]>(`${this.apiUrl}/alertas/estoque-baixo`);
   }
@@ -120,7 +118,6 @@ export class ApiService {
     return this.http.get<Produto[]>(`${this.apiUrl}/alertas/sem-movimentacao`);
   }
 
-  // Relatórios
   getRelatorioVendasPorMarca(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/relatorios/vendas-por-marca`);
   }

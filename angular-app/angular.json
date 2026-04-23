@@ -21,7 +21,7 @@
             "index": "src/index.html",
             "main": "src/main.ts",
             "tsConfig": "tsconfig.json",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": ["src/assets"],
             "styles": ["src/styles.css"],
             "scripts": []
           },
@@ -50,7 +50,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "buildTarget": "inventario-angular:build"
+            "buildTarget": "inventario-angular:build",
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {
@@ -66,6 +67,6 @@
     }
   },
   "cli": {
-    "analytics": "e16c6201-6539-4e4a-a868-d613dc0666dd"
+    "analytics": false
   }
 }
