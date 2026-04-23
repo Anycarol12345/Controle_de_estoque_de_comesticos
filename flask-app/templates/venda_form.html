@@ -11,9 +11,9 @@
         <div class="bg-card border border-border rounded-lg p-6 space-y-4">
             <h3 class="text-lg font-semibold border-b border-border pb-3">Cliente</h3>
             <div>
-                <label class="block text-sm font-medium text-muted-foreground mb-1">Selecione o Cliente *</label>
+                <label class="block text-sm font-medium mb-2">Selecione o Cliente *</label>
                 <select name="cliente_id" required
-                        class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                        class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white">
                     <option value="">-- Selecione --</option>
                     {% for cliente in clientes %}
                     <option value="{{ cliente.id }}">{{ cliente.nome_completo }} {% if cliente.cpf %}({{ cliente.cpf }}){% endif %}</option>
@@ -35,9 +35,9 @@
                 <div class="item-venda border border-border rounded-lg p-4 mb-3" data-index="0">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                         <div class="md:col-span-5">
-                            <label class="block text-sm font-medium text-muted-foreground mb-1">Produto *</label>
+                            <label class="block text-sm font-medium mb-2">Produto *</label>
                             <select name="produto_id[]" required onchange="atualizarPreco(this)"
-                                    class="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                                    class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm">
                                 <option value="">-- Selecione --</option>
                                 {% for produto in produtos %}
                                 <option value="{{ produto.id }}" data-preco="{{ produto.preco_venda }}" data-estoque="{{ produto.quantidade_estoque }}">
@@ -47,17 +47,17 @@
                             </select>
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-muted-foreground mb-1">Qtd *</label>
+                            <label class="block text-sm font-medium mb-2">Qtd *</label>
                             <input type="number" name="quantidade[]" min="1" value="1" required onchange="calcularTotal()"
-                                   class="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                                   class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm">
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-muted-foreground mb-1">Valor Unit.</label>
-                            <p class="px-3 py-2 bg-secondary border border-border rounded-lg text-sm preco-unitario">R$ 0,00</p>
+                            <label class="block text-sm font-medium mb-2">Valor Unit.</label>
+                            <p class="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm text-white preco-unitario">R$ 0,00</p>
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-muted-foreground mb-1">Subtotal</label>
-                            <p class="px-3 py-2 bg-secondary border border-border rounded-lg text-sm font-semibold text-primary subtotal">R$ 0,00</p>
+                            <label class="block text-sm font-medium mb-2">Subtotal</label>
+                            <p class="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm font-semibold text-purple-400 subtotal">R$ 0,00</p>
                         </div>
                         <div class="md:col-span-1 flex justify-center">
                             <button type="button" onclick="removerItem(this)" class="p-2 text-red-400 hover:text-red-300 transition-colors">
@@ -68,10 +68,10 @@
                 </div>
             </div>
 
-            <div class="flex justify-end pt-4 border-t border-border">
+            <div class="flex justify-end pt-4 border-t border-gray-700">
                 <div class="text-right">
-                    <p class="text-sm text-muted-foreground">Valor Total</p>
-                    <p class="text-2xl font-bold text-primary" id="valorTotal">R$ 0,00</p>
+                    <p class="text-sm text-gray-300">Valor Total</p>
+                    <p class="text-2xl font-bold text-purple-400" id="valorTotal">R$ 0,00</p>
                 </div>
             </div>
         </div>
@@ -81,17 +81,17 @@
             <h3 class="text-lg font-semibold border-b border-border pb-3">Pagamento</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-muted-foreground mb-1">Situacao</label>
+                    <label class="block text-sm font-medium mb-2">Situacao</label>
                     <select name="situacao"
-                            class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white">
                         <option value="aberto">Em Aberto</option>
                         <option value="pago">Pago</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-muted-foreground mb-1">Forma de Pagamento</label>
+                    <label class="block text-sm font-medium mb-2">Forma de Pagamento</label>
                     <select name="forma_pagamento"
-                            class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white">
                         <option value="">-- Selecione --</option>
                         <option value="pix">PIX</option>
                         <option value="a_vista">A Vista</option>
@@ -99,17 +99,17 @@
                 </div>
             </div>
             <div>
-                <label class="block text-sm font-medium text-muted-foreground mb-1">Observacao</label>
+                <label class="block text-sm font-medium mb-2">Observacao</label>
                 <textarea name="observacao" rows="2" placeholder="Observacoes sobre a venda..."
-                          class="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                          class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white"></textarea>
             </div>
         </div>
 
         <div class="flex gap-4">
-            <button type="submit" class="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity">
+            <button type="submit" class="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-white">
                 Registrar Venda
             </button>
-            <a href="/vendas" class="px-6 py-3 bg-secondary text-foreground rounded-lg text-center hover:opacity-80 transition-opacity">
+            <a href="/vendas" class="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg text-center text-white">
                 Cancelar
             </a>
         </div>
